@@ -2,15 +2,20 @@ require 'wx'
 
 # The main interface of the migration wizard.
 class Interface < Wx::Frame
+  # The console output area for displaying log messages.
+  # @return [Wx::TextCtrl]
+  attr_accessor :console
+
   # Initializes a new instance of the Interface class.
   def initialize
     super(nil, title: Translation.for(:title))
 
-    self.icons = Wx::IconBundle.new(File.join(__dir__, 'assets', 'ETP.ico'))
-    self.min_client_size = Wx::Size.new(640, 480)
+    self.icons = Wx::IconBundle.new(File.expand_path('../assets/ETP.ico', __dir__))
+    self.min_client_size = Wx::Size.new(640, 550)
 
     @panel = Wx::Panel.new(self)
     @layout = Wx::BoxSizer.new(Wx::VERTICAL)
+    @running = false
     @rows = {}
 
     create_language_choice
@@ -21,6 +26,27 @@ class Interface < Wx::Frame
     @panel.sizer = @layout
     refresh_texts
     centre
+  end
+
+  # Refreshes the phase and subphase progress bars and labels.
+  def refresh_progress
+    @current_phase_label.label = Translation.for($phase_tracker.phase)
+    @progress_bar.value = $phase_tracker.progress
+
+    if $phase_tracker.phase == :phase_waiting_projects
+      amount = $phase_tracker.progress / 50
+      @progress_text.label = "#{amount}/2"
+    elsif $phase_tracker.phase == :phase_wait_start
+      @progress_text.label = '2/2'
+    else
+      @progress_text.label = "#{$phase_tracker.progress}/100"
+    end
+
+    subphase = $phase_tracker.subphase
+    @subphase_label.label = subphase ? Translation.for(subphase) : ''
+    @subprogress_text.label = subphase ? "#{$phase_tracker.subprogress}/100" : ''
+    @subprogress_bar.value = subphase ? $phase_tracker.subprogress : 0
+    @panel.layout
   end
 
   private
@@ -78,24 +104,51 @@ class Interface < Wx::Frame
     end
   end
 
-  # Creates the start button, progress bar, and console output area.
+  # Creates the start button, progress bars, and console output area.
   def create_controls
     @start_button = Wx::Button.new(@panel, label: Translation.for(:start))
-    @progress_bar = Wx::Gauge.new(@panel, range: 100)
-    @console = Wx::TextCtrl.new(@panel, style: Wx::TE_MULTILINE | Wx::TE_READONLY)
+    @console = Wx::TextCtrl.new(@panel, style: Wx::TE_MULTILINE | Wx::TE_READONLY | Wx::TE_RICH2)
     @console.min_size = Wx::Size.new(-1, 120)
 
     @layout.add(@start_button, 0, Wx::ALIGN_CENTER | Wx::ALL, 10)
-    @layout.add(@progress_bar, 0, Wx::EXPAND | Wx::LEFT | Wx::RIGHT | Wx::BOTTOM, 10)
+
+    @current_phase_label, @progress_text, @progress_bar = create_progress_row
+    @subphase_label, @subprogress_text, @subprogress_bar = create_progress_row
     @layout.add(@console, 1, Wx::EXPAND | Wx::ALL, 10)
+
+    evt_button(@start_button.id) do
+      $wizard.start
+      @running = true
+      refresh_texts
+    end
+  end
+
+  # Adds a progress bar with its description on the left and its count on the right.
+  def create_progress_row
+    label = Wx::StaticText.new(@panel, label: '')
+    count = Wx::StaticText.new(@panel, label: '')
+    bar = Wx::Gauge.new(@panel, range: 100)
+
+    line = Wx::BoxSizer.new(Wx::HORIZONTAL)
+    line.add(label, 1, Wx::ALIGN_CENTER_VERTICAL | Wx::RIGHT, 10)
+    line.add(count, 0, Wx::ALIGN_CENTER_VERTICAL)
+    @layout.add(line, 0, Wx::EXPAND | Wx::ALL, 10)
+    @layout.add(bar, 0, Wx::EXPAND | Wx::LEFT | Wx::RIGHT | Wx::BOTTOM, 10)
+    [label, count, bar]
   end
 
   # Refreshes the interface texts based on the current language.
   def refresh_texts
     self.title = Translation.for(:title)
     @language_label.label = Translation.for(:language)
-    @rows.each_value(&:refresh)
-    @panel.layout
+    @rows.each_value do |row|
+      row.refresh
+      row.browse.enable(!@running)
+    end
+    @language.enable(!@running)
+    @start_button.label = Translation.for(:start)
+    @start_button.enable(!@running && $data.projects_valid?)
+    refresh_progress
   end
 
   # Represents a row in the project path selection interface.

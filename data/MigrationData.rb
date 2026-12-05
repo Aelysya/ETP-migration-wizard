@@ -8,12 +8,16 @@ class MigrationData
   # The currently selected language
   # @return [Symbol]
   attr_accessor :language
+  # The determined Essentials version
+  # @return [Integer]
+  attr_accessor :essentials_version
 
   # Create a new instance of MigrationData.
   def initialize
     @source_path = ''
     @target_path = ''
     @language = :en
+    @essentials_version = nil
   end
 
   # Changes the current language to a new one.
@@ -44,6 +48,18 @@ class MigrationData
   def projects_valid?
     source_valid = $data.folder_status($data.source_path, :source) == :valid
     target_valid = $data.folder_status($data.target_path, :target) == :valid
+
+    valid = 0
+    valid += 1 if source_valid
+    valid += 1 if target_valid
+
+    if valid < 2
+      $phase_tracker.update_phase(:phase_waiting_projects)
+      $phase_tracker.update_progress(valid * 50)
+    else
+      $phase_tracker.update_phase(:phase_wait_start)
+      $phase_tracker.update_progress(100)
+    end
 
     return source_valid && target_valid
   end

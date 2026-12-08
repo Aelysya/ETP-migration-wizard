@@ -1,4 +1,6 @@
 class MigrationData
+  ESSENTIALS_VERSIONS = [21, 22]
+
   # The path to the Essentials project folder
   # @return [String]
   attr_accessor :source_path
@@ -8,7 +10,7 @@ class MigrationData
   # The currently selected language
   # @return [Symbol]
   attr_accessor :language
-  # The determined Essentials version
+  # The selected Essentials version
   # @return [Integer]
   attr_accessor :essentials_version
 
@@ -17,7 +19,7 @@ class MigrationData
     @source_path = ''
     @target_path = ''
     @language = :en
-    @essentials_version = nil
+    @essentials_version = 21
   end
 
   # Changes the current language to a new one.

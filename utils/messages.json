@@ -2,6 +2,7 @@
   "en": {
     "title": "Essentials to PSDK Migration Wizard",
     "language": "Language",
+    "essentials_version": "Essentials version",
     "source": "Pokémon Essentials project",
     "target": "Pokémon Studio project",
     "browse": "Browse…",
@@ -47,6 +48,7 @@
   "fr": {
     "title": "Wizard de migration Essentials vers PSDK",
     "language": "Langue",
+    "essentials_version": "Version Essentials",
     "source": "Projet Pokémon Essentials",
     "target": "Projet Pokémon Studio",
     "browse": "Parcourir…",

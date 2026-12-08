@@ -20,6 +20,7 @@ class Interface < Wx::Frame
 
     create_language_choice
     create_row(:source)
+    add_essentials_version_choice
     create_row(:target)
     create_controls
 
@@ -78,13 +79,32 @@ class Interface < Wx::Frame
 
     line = Wx::BoxSizer.new(Wx::HORIZONTAL)
     line.add(new_row.path, 1, Wx::ALIGN_CENTER_VERTICAL | Wx::RIGHT, 8)
-    line.add(new_row.browse)
+    line.add(new_row.browse, 0, Wx::ALIGN_CENTER_VERTICAL)
 
     @layout.add(new_row.label, 0, Wx::LEFT | Wx::RIGHT, 10)
     @layout.add(line, 0, Wx::EXPAND | Wx::ALL, 10)
-    @layout.add(new_row.status, 0, Wx::LEFT | Wx::RIGHT | Wx::BOTTOM, 10)
+    status_flags = Wx::LEFT | Wx::RIGHT
+    status_flags |= Wx::BOTTOM if key == :target
+    @layout.add(new_row.status, 0, status_flags, 10)
 
     evt_button(new_row.browse.id) { choose_folder(key) }
+  end
+
+  # Adds the Essentials version choice below the source project row.
+  def add_essentials_version_choice
+    versions = MigrationData::ESSENTIALS_VERSIONS
+    @essentials_version_label = Wx::StaticText.new(@panel, label: Translation.for(:essentials_version))
+    @essentials_version_choice = Wx::Choice.new(@panel, choices: versions.map(&:to_s))
+    @essentials_version_choice.selection = versions.index($data.essentials_version)
+
+    line = Wx::BoxSizer.new(Wx::HORIZONTAL)
+    line.add(@essentials_version_label, 0, Wx::ALIGN_CENTER_VERTICAL | Wx::RIGHT, 10)
+    line.add(@essentials_version_choice)
+    @layout.add(line, 0, Wx::LEFT | Wx::RIGHT | Wx::BOTTOM, 10)
+
+    evt_choice(@essentials_version_choice.id) do
+      $data.essentials_version = versions.fetch(@essentials_version_choice.selection)
+    end
   end
 
   # Opens a directory dialog for the user to select a project folder.
@@ -141,10 +161,13 @@ class Interface < Wx::Frame
   def refresh_texts
     self.title = Translation.for(:title)
     @language_label.label = Translation.for(:language)
+    @essentials_version_label.label = Translation.for(:essentials_version)
+    @essentials_version_choice.enable(!@running)
     @rows.each_value do |row|
       row.refresh
       row.browse.enable(!@running)
     end
+    @rows[:source].status.show(!$data.source_path.empty?)
     @language.enable(!@running)
     @start_button.label = Translation.for(:start)
     @start_button.enable(!@running && $data.projects_valid?)

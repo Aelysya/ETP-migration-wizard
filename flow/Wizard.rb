@@ -21,11 +21,7 @@ class Wizard
   def start
     $logger = Logger.new
     return Translation.for(:migration_error) unless double_check_projects
-
-    # Scripts.dump
     return Translation.for(:migration_error) unless read_essentials_entities
-
-
 
     $logger.log_info(Translation.for(:migration_completed))
   end
@@ -33,22 +29,25 @@ class Wizard
   private
 
   # Double-checks the validity of the source and target project paths before starting the migration.
+  # @return [Boolean] whether the method process was successful.
   def double_check_projects
     $phase_tracker.update_phase(:phase_double_check_projects)
     $interface.refresh_progress
     $logger.log_info(Translation.for(:phase_double_check_projects))
 
-    source_status = $data.folder_status($data.source_path, :source)
-    target_status = $data.folder_status($data.target_path, :target)
+    source_valid = $data.folder_status($data.source_path, :source) == :valid
+    target_valid = $data.folder_status($data.target_path, :target) == :valid
 
-    source_status == :valid ? $logger.log_info(Translation.for(:source_valid)) : $logger.log_error(Translation.for(:source_invalid))
-    target_status == :valid ? $logger.log_info(Translation.for(:target_valid)) : $logger.log_error(Translation.for(:target_invalid))
+    source_valid ? $logger.log_info(Translation.for(:source_valid)) : $logger.log_error(Translation.for(:source_invalid))
+    target_valid ? $logger.log_info(Translation.for(:target_valid)) : $logger.log_error(Translation.for(:target_invalid))
 
-    return source_status && target_status
+    return source_valid && target_valid
   end
 
   # Read Essentials entities from the source project and store them.
+  # @return [Boolean] whether the method process was successful.
   def read_essentials_entities
+    Scripts.dump
     @supply.supply_essentials
 
     return true

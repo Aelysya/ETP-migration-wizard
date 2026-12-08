@@ -66,7 +66,7 @@ module Scripts
         file_id += 1 # Increment numbering of script files
       end
       # Backup Scripts.rxdata to ScriptsBackup.rxdata
-      File.open('Data/ScriptsBackup.rxdata', 'wb') do |f|
+      File.open(File.join($data.source_path, 'Data/ScriptsBackup.rxdata', 'wb')) do |f|
         Marshal.dump(scripts, f)
       end
       # Replace Scripts.rxdata with ScriptsLoader.rxdata

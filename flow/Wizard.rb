@@ -20,7 +20,9 @@ class Wizard
   # Starts the migration process.
   def start
     $logger = Logger.new
+    $phase_tracker.logger = $logger
     return Translation.for(:migration_error) unless double_check_projects
+    return Translation.for(:migration_error) unless dump_scripts
     return Translation.for(:migration_error) unless read_essentials_entities
 
     $logger.log_info(Translation.for(:migration_completed))
@@ -33,7 +35,6 @@ class Wizard
   def double_check_projects
     $phase_tracker.update_phase(:phase_double_check_projects)
     $interface.refresh_progress
-    $logger.log_info(Translation.for(:phase_double_check_projects))
 
     source_valid = $data.folder_status($data.source_path, :source) == :valid
     target_valid = $data.folder_status($data.target_path, :target) == :valid
@@ -42,14 +43,33 @@ class Wizard
     target_valid ? $logger.log_info(Translation.for(:target_valid)) : $logger.log_error(Translation.for(:target_invalid))
 
     return source_valid && target_valid
+  rescue Exception => e
+    $logger.log_error(Translation.for(:error), error: e.message)
+    return false
+  end
+
+  # Dump the scripts of the Essentials project.
+  # @return [Boolean] whether the method process was successful.
+  def dump_scripts
+    $phase_tracker.update_phase(:phase_dump_scripts)
+    $interface.refresh_progress
+
+    Scripts.dump
+
+    return true
+  rescue Exception => e
+    $logger.log_error(Translation.for(:error), error: e.message)
+    return false
   end
 
   # Read Essentials entities from the source project and store them.
   # @return [Boolean] whether the method process was successful.
   def read_essentials_entities
-    Scripts.dump
     @supply.supply_essentials
 
     return true
+  rescue Exception => e
+    $logger.log_error(Translation.for(:error), error: e.message)
+    return false
   end
 end

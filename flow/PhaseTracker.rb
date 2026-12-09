@@ -12,6 +12,9 @@ class PhaseTracker
   # Progress of the current subphase (0 to 100).
   # @return [Integer]
   attr_accessor :subprogress
+  # Logger for the current migration.
+  # @return [Logger, nil]
+  attr_writer :logger
 
   # Initializes a new instance of the PhaseTracker class.
   def initialize
@@ -21,22 +24,25 @@ class PhaseTracker
     @subprogress = 0
   end
 
-  # Updates the current phase
+  # Updates the current phase and logs it during migration.
   # @param new_phase [Symbol] The new phase to set.
-  # @param progress [Integer] The initial progress value for the new phase (default is 0).
   def update_phase(new_phase)
     @phase = new_phase
     @subphase = nil
     @progress = 0
     @subprogress = 0
+
+    @logger&.log_info(Translation.for(new_phase))
   end
 
-  # Updates the current phase
-  # @param new_phase [Symbol] The new phase to set.
-  # @param progress [Integer] The initial progress value for the new phase (default is 0).
+  # Updates the current subphase and logs it during migration.
+  # @param new_subphase [Symbol, nil] The new subphase to set.
   def update_subphase(new_subphase)
     @subphase = new_subphase
     @subprogress = 0
+
+    @logger&.log_info(Translation.for(new_subphase)) if new_subphase
+    $interface.refresh_progress
   end
 
   # Updates the progress of the current phase.

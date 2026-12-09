@@ -14,7 +14,6 @@ class Supply
   def supply_essentials
     $phase_tracker.update_phase(:phase_supply_essentials)
     $interface.refresh_progress
-    $logger.log_info(Translation.for(:phase_supply_essentials))
   end
 
   private
@@ -22,7 +21,6 @@ class Supply
   def prospect_essentials
     $phase_tracker.update_subphase(:subphase_supply_essentials_prospect)
     $interface.refresh_progress
-    $logger.log_info(Translation.for(:subphase_supply_essentials_prospect))
 
 
   end

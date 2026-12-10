@@ -1,5 +1,5 @@
 class MigrationData
-  ESSENTIALS_VERSIONS = [21, 22]
+  ESSENTIALS_VERSIONS = [19, 20, 21, 22]
 
   # The path to the Essentials project folder
   # @return [String]
@@ -19,7 +19,7 @@ class MigrationData
     @source_path = ''
     @target_path = ''
     @language = :en
-    @essentials_version = 21
+    @essentials_version = 22
   end
 
   # Changes the current language to a new one.

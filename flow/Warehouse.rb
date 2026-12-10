@@ -1,6 +1,6 @@
 # Class responsible for storing entities.
 class Warehouse
-  # List of abilities in the Essentials project.
-  # @return [Hash]
+  # Abilities in the Essentials project.
+  # @return [Hash{Symbol => Hash}, nil]
   attr_accessor :essentials_abilities
 end

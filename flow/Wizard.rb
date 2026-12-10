@@ -22,7 +22,8 @@ class Wizard
     $logger = Logger.new
     $phase_tracker.logger = $logger
     return Translation.for(:migration_error) unless double_check_projects
-    return Translation.for(:migration_error) unless dump_scripts
+    # Might be useless
+    # return Translation.for(:migration_error) unless dump_scripts
     return Translation.for(:migration_error) unless read_essentials_entities
 
     $logger.log_info(Translation.for(:migration_completed))

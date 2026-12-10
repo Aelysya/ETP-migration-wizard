@@ -13,7 +13,8 @@ class Supply
   # Read Essentials entities and store them in the Warehouse
   def supply_essentials
     read_abilities
-    $phase_tracker.update_subprogress(10)
+    $phase_tracker.update_progress(10)
+    $phase_tracker.update_subprogress(100)
 
     puts @warehouse.essentials_abilities
   end
@@ -23,10 +24,19 @@ class Supply
   # Read Essentials abilities.
   def read_abilities
     $phase_tracker.update_subphase(:subphase_supply_essentials_abilities)
-    # $interface.refresh_progress
+    records = File.open(File.join($data.source_path, 'Data/abilities.dat'), 'rb') { |file| Marshal.load(file) }
 
-    File.open(File.join($data.source_path, 'Data/abilities.dat'), 'rb') do |f|
-      @warehouse.essentials_abilities = Marshal.load(f)
+    abilities = []
+    records.each_value do |ability|
+      abilities << {
+        id: ability.instance_variable_get(:@id),
+        real_name: ability.instance_variable_get(:@real_name),
+        real_description: ability.instance_variable_get(:@real_description),
+        flags: ability.instance_variable_get(:@flags),
+        pbs_file_suffix: ability.instance_variable_get(:@pbs_file_suffix)
+      }
     end
+
+    @warehouse.essentials_abilities = abilities
   end
 end

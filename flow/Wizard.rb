@@ -34,7 +34,6 @@ class Wizard
   # @return [Boolean] whether the method process was successful.
   def double_check_projects
     $phase_tracker.update_phase(:phase_double_check_projects)
-    $interface.refresh_progress
 
     source_valid = $data.folder_status($data.source_path, :source) == :valid
     target_valid = $data.folder_status($data.target_path, :target) == :valid
@@ -44,7 +43,7 @@ class Wizard
 
     return source_valid && target_valid
   rescue Exception => e
-    $logger.log_error(Translation.for(:error), error: e.message)
+    $logger.log_error(format(Translation.for(:error), error: e.message))
     return false
   end
 
@@ -52,24 +51,25 @@ class Wizard
   # @return [Boolean] whether the method process was successful.
   def dump_scripts
     $phase_tracker.update_phase(:phase_dump_scripts)
-    $interface.refresh_progress
 
     Scripts.dump
 
     return true
   rescue Exception => e
-    $logger.log_error(Translation.for(:error), error: e.message)
+    $logger.log_error(format(Translation.for(:error), error: e.message))
     return false
   end
 
   # Read Essentials entities from the source project and store them.
   # @return [Boolean] whether the method process was successful.
   def read_essentials_entities
+    $phase_tracker.update_phase(:phase_supply_essentials)
+
     @supply.supply_essentials
 
     return true
   rescue Exception => e
-    $logger.log_error(Translation.for(:error), error: e.message)
+    $logger.log_error(format(Translation.for(:error), error: e.message))
     return false
   end
 end

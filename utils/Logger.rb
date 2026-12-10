@@ -25,27 +25,21 @@ class Logger
   # Logs an information message to the console.
   # @param message [String] The message to log.
   def log_info(message)
-    log(message, 'INFO', 'migration.log')
+    @console.set_default_style(Wx::TextAttr.new(@console.foreground_colour))
+    @console.append_text("[INFO] #{message}\n")
+    @console.show_position(@console.last_position)
+
+    File.write(File.join(@log_directory, 'migration.log'), "#{message}\n", mode: 'a')
   end
 
   # Logs an error message to the console and the log file.
   # @param message [String] The error message to log.
   def log_error(message)
-    log(message, 'ERROR', 'errors.log')
-  end
-
-  private
-
-  # Logs a message to the console and a specified log file.
-  # @param message [String] The message to log.
-  # @param level [String] The log level (e.g., 'INFO', 'ERROR').
-  # @param file [String] The name of the log file to write to.
-  def log(message, level, file)
-    colour = level == 'ERROR' ? Wx::RED : @console.foreground_colour
-    @console.set_default_style(Wx::TextAttr.new(colour))
-    @console.append_text("[#{level}] #{message}\n")
+    @console.set_default_style(Wx::TextAttr.new(Wx::RED))
+    @console.append_text("[ERROR] #{message}\n")
     @console.show_position(@console.last_position)
 
-    File.write(File.join(@log_directory, file), "#{message}\n", mode: 'a')
+    File.write(File.join(@log_directory, 'migration.log'), "#{message}\n", mode: 'a')
+    File.write(File.join(@log_directory, 'errors.log'), "#{message}\n", mode: 'a')
   end
 end

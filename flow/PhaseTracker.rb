@@ -33,6 +33,7 @@ class PhaseTracker
     @subprogress = 0
 
     @logger&.log_info(Translation.for(new_phase))
+    $interface&.refresh_progress
   end
 
   # Updates the current subphase and logs it during migration.
@@ -42,18 +43,20 @@ class PhaseTracker
     @subprogress = 0
 
     @logger&.log_info(Translation.for(new_subphase)) if new_subphase
-    $interface.refresh_progress
+    $interface&.refresh_progress
   end
 
   # Updates the progress of the current phase.
   # @param new_progress [Integer] The new progress value (0 to 100).
   def update_progress(new_progress)
     @progress = new_progress.clamp(0, 100)
+    $interface&.refresh_progress
   end
 
   # Updates the subprogress of the current subphase.
   # @param new_progress [Integer] The new subprogress value (0 to 100).
   def update_subprogress(new_subprogress)
     @subprogress = new_subprogress.clamp(0, 100)
+    $interface&.refresh_progress
   end
 end

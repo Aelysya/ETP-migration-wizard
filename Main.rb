@@ -1,11 +1,21 @@
-folders = %w[data migrations flow utils]
+folders = %w[entities flow utils]
 folders.each do |folder|
-  Dir.glob(File.join(folder, '*.rb')).each do |file|
+  Dir.glob(File.join(folder, '*.rb'), base: __dir__).each do |file|
     require_relative file
   end
 end
 
 $data = MigrationData.new
+unless ARGV.empty?
+  version = Integer(ARGV.shift, 10, exception: false)
+  versions = MigrationData::ESSENTIALS_VERSIONS
+  abort "Usage: ruby Main.rb [#{versions.join('|')}]" unless versions.include?(version)
+
+  $data.essentials_version = version
+  $data.source_path = File.expand_path("../Essentials v#{version}", __dir__)
+  $data.target_path = File.expand_path('../ETP test project', __dir__)
+end
+
 $phase_tracker = PhaseTracker.new
 $wizard = Wizard.new
 Wx::App.run do

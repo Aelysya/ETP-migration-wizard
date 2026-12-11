@@ -150,7 +150,7 @@ Lint/DuplicateRegexpCharacterClassElement:
 Lint/EmptyBlock:
   Enabled: false
 Lint/EmptyClass:
-  Enabled: true
+  Enabled: false
 Lint/LambdaWithoutLiteralBlock:
   Enabled: true
 Lint/NoReturnInBeginEndBlocks:

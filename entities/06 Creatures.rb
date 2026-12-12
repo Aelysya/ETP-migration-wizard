@@ -1,7 +1,7 @@
 class Supply
   private
 
-  # Read Essentials Creatures.
+  # Read Essentials creatures.
   def read_creatures
     $phase_tracker.update_subphase(:subphase_supply_essentials_creatures)
     creatures = []

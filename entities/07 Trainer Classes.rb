@@ -1,7 +1,7 @@
 class Supply
   private
 
-  # Read Essentials Trainer classes.
+  # Read Essentials trainer classes.
   def read_trainer_classes
     $phase_tracker.update_subphase(:subphase_supply_essentials_trainer_classes)
     trainer_classes = []

@@ -20,7 +20,9 @@ class Supply
     read_creatures
     read_trainer_classes
     read_trainers
+    read_groups
+    read_maps
 
-    puts @warehouse.essentials_trainers
+    puts @warehouse.essentials_maps
   end
 end

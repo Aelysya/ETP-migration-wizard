@@ -1,7 +1,7 @@
 class Supply
   private
 
-  # Read Essentials Bestiaries.
+  # Read Essentials bestiaries.
   def read_bestiaries
     $phase_tracker.update_subphase(:subphase_supply_essentials_bestiaries)
     bestiaries = []

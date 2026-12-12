@@ -20,4 +20,61 @@ module GameData
 
   class Trainer
   end
+
+  class Encounter
+  end
+
+  class MapMetadata
+  end
+
+  class TownMap
+  end
+end
+
+module RPG
+  class MapInfo
+  end
+
+  class Map
+  end
+
+  class AudioFile
+  end
+
+  class Event
+    class Page
+      class Condition
+      end
+
+      class Graphic
+      end
+    end
+  end
+
+  class EventCommand
+  end
+
+  class MoveRoute
+  end
+
+  class MoveCommand
+  end
+end
+
+class Table
+  def self._load(bytes)
+    bytes
+  end
+end
+
+class Tone
+  def self._load(bytes)
+    bytes
+  end
+end
+
+class Color
+  def self._load(bytes)
+    bytes
+  end
 end

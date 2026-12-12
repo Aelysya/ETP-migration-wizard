@@ -27,9 +27,6 @@ class Warehouse
   # Groups in the Essentials project.
   # @return [Array<Hash>]
   attr_accessor :essentials_groups
-  # Zones in the Essentials project.
-  # @return [Array<Hash>]
-  attr_accessor :essentials_zones
   # Maps in the Essentials project.
   # @return [Array<Hash>]
   attr_accessor :essentials_maps

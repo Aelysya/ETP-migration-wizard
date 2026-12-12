@@ -1,18 +1,13 @@
 class Supply
   private
 
-  # Read Essentials Trainers.
+  # Read Essentials trainers.
   def read_trainers
     $phase_tracker.update_subphase(:subphase_supply_essentials_trainers)
     trainers = []
 
     records = File.open(File.join($data.source_path, 'Data/trainers.dat'), 'rb') { |file| Marshal.load(file) }
-    show = true
     records.each_value do |trainer|
-      if show
-        p trainer
-        show = false
-      end
       trainers << {
         id: trainer.instance_variable_get(:@id),
         trainer_type: trainer.instance_variable_get(:@trainer_type),

@@ -1,14 +1,7 @@
-# Dummy class to allow Marshal reading of Essentials moves.
-module GameData
-  class Move
-  end
-end
-
 class Supply
   private
 
   # Read Essentials moves.
-  # @note The moves' only change of fields name is 'base_damage' -> 'power' in v21
   def read_moves
     $phase_tracker.update_subphase(:subphase_supply_essentials_moves)
     records = File.open(File.join($data.source_path, 'Data/moves.dat'), 'rb') { |file| Marshal.load(file) }

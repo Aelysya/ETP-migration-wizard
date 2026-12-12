@@ -1,14 +1,7 @@
-# Dummy class to allow Marshal reading of Essentials types.
-module GameData
-  class Type
-  end
-end
-
 class Supply
   private
 
   # Read Essentials types.
-  # @note Types' useful fields do not change from Essentials v19 to v22.
   def read_types
     $phase_tracker.update_subphase(:subphase_supply_essentials_types)
     records = File.open(File.join($data.source_path, 'Data/types.dat'), 'rb') { |file| Marshal.load(file) }

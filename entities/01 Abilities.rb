@@ -1,14 +1,7 @@
-# Dummy class to allow Marshal reading of Essentials abilities.
-module GameData
-  class Ability
-  end
-end
-
 class Supply
   private
 
   # Read Essentials abilities.
-  # @note Abilities' useful fields do not change from Essentials v19 to v22.
   def read_abilities
     $phase_tracker.update_subphase(:subphase_supply_essentials_abilities)
     records = File.open(File.join($data.source_path, 'Data/abilities.dat'), 'rb') { |file| Marshal.load(file) }

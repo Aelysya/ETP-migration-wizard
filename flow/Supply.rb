@@ -15,7 +15,12 @@ class Supply
     read_abilities
     read_types
     read_moves
+    read_items
+    read_bestiaries
+    read_creatures
+    read_trainer_classes
+    read_trainers
 
-    puts @warehouse.essentials_moves
+    puts @warehouse.essentials_trainers
   end
 end

@@ -38,10 +38,10 @@
     "subphase_supply_essentials_types": "Reading types - Essentials.",
     "subphase_supply_essentials_items": "Reading items - Essentials.",
     "subphase_supply_essentials_moves": "Reading moves - Essentials.",
-    "subphase_supply_essentials_dexes": "Reading Pokédex - Essentials.",
-    "subphase_supply_essentials_creatures": "Reading Pokémon - Essentials.",
+    "subphase_supply_essentials_bestiaries": "Reading Bestiaries - Essentials.",
+    "subphase_supply_essentials_creatures": "Reading Creatures - Essentials.",
     "subphase_supply_essentials_trainers": "Reading trainers - Essentials.",
-    "subphase_supply_essentials_trainer_types": "Reading trainer types - Essentials.",
+    "subphase_supply_essentials_trainer_classes": "Reading trainer classes - Essentials.",
     "subphase_supply_essentials_maps": "Reading maps - Essentials.",
     "subphase_supply_essentials_encounters": "Reading encounters - Essentials."
   },
@@ -84,10 +84,10 @@
     "subphase_supply_essentials_types": "Lecture des types - Essentials.",
     "subphase_supply_essentials_items": "Lecture des objets - Essentials.",
     "subphase_supply_essentials_moves": "Lecture des capacités - Essentials.",
-    "subphase_supply_essentials_dexes": "Lecture des Pokédex - Essentials.",
-    "subphase_supply_essentials_creatures": "Lecture des Pokémon - Essentials.",
+    "subphase_supply_essentials_bestiaries": "Lecture des Bestiaires - Essentials.",
+    "subphase_supply_essentials_creatures": "Lecture des Créatures - Essentials.",
     "subphase_supply_essentials_trainers": "Lecture des dresseurs - Essentials.",
-    "subphase_supply_essentials_trainer_types": "Lecture des classes de dresseur - Essentials.",
+    "subphase_supply_essentials_trainer_classes": "Lecture des classes de dresseur - Essentials.",
     "subphase_supply_essentials_maps": "Lecture des maps - Essentials.",
     "subphase_supply_essentials_encounters": "Lecture des rencontres - Essentials."
   }

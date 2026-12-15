@@ -22,6 +22,7 @@ class Interface < Wx::Frame
     create_row(:source)
     add_essentials_version_choice
     create_row(:target)
+    add_generation_choice
     create_controls
 
     @panel.sizer = @layout
@@ -48,6 +49,7 @@ class Interface < Wx::Frame
     @subprogress_text.label = subphase ? "#{$phase_tracker.subprogress}/100" : ''
     @subprogress_bar.value = subphase ? $phase_tracker.subprogress : 0
     @panel.layout
+    @panel.update
   end
 
   private
@@ -104,6 +106,23 @@ class Interface < Wx::Frame
 
     evt_choice(@essentials_version_choice.id) do
       $data.essentials_version = versions.fetch(@essentials_version_choice.selection)
+    end
+  end
+
+  # Adds the Essentials version choice below the source project row.
+  def add_generation_choice
+    generations = MigrationData::GENERATIONS
+    @generation_label = Wx::StaticText.new(@panel, label: Translation.for(:generation))
+    @generation_choice = Wx::Choice.new(@panel, choices: generations.map(&:to_s))
+    @generation_choice.selection = generations.index($data.generation)
+
+    line = Wx::BoxSizer.new(Wx::HORIZONTAL)
+    line.add(@generation_label, 0, Wx::ALIGN_CENTER_VERTICAL | Wx::RIGHT, 10)
+    line.add(@generation_choice)
+    @layout.add(line, 0, Wx::LEFT | Wx::RIGHT | Wx::BOTTOM, 10)
+
+    evt_choice(@generation_choice.id) do
+      $data.generation = generations.fetch(@generation_choice.selection)
     end
   end
 

@@ -22,7 +22,5 @@ class Supply
     read_trainers
     read_groups
     read_maps
-
-    puts @warehouse.essentials_maps
   end
 end

@@ -1,5 +1,6 @@
 class MigrationData
   ESSENTIALS_VERSIONS = [19, 20, 21, 22]
+  GENERATIONS = [7, 8, 9]
 
   # The path to the Essentials project folder
   # @return [String]
@@ -13,6 +14,9 @@ class MigrationData
   # The selected Essentials version
   # @return [Integer]
   attr_accessor :essentials_version
+  # The selected generation
+  # @return [Integer]
+  attr_accessor :generation
 
   # Create a new instance of MigrationData.
   def initialize
@@ -20,6 +24,7 @@ class MigrationData
     @target_path = ''
     @language = :en
     @essentials_version = 22
+    @generation = 9
   end
 
   # Changes the current language to a new one.

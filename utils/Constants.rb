@@ -1,6 +1,8 @@
-# List of available languages
-# @return [Array<Symbol>]
-LANGUAGES = %i[en fr]
+DATAPACK_URLS = {
+  7 => 'https://github.com/Aelysya/GameDataPacks/releases/latest/download/gen7-ultra-sun-ultra-moon.zip',
+  8 => 'https://github.com/Aelysya/GameDataPacks/releases/latest/download/gen8-sword-shield.zip',
+  9 => 'https://github.com/Aelysya/GameDataPacks/releases/latest/download/gen9-legends-z-a.zip'
+}
 
 ITEM_PLURAL_NAMES          = 9001
 CREATURE_NAMES             = 100_000

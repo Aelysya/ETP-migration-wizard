@@ -22,6 +22,8 @@ class Wizard
     $logger = Logger.new
     $phase_tracker.logger = $logger
     return Translation.for(:migration_error) unless double_check_projects
+    return Translation.for(:migration_error) unless download_datapack
+    # return Translation.for(:migration_error) unless prepare_studio_project
     # Might be useless
     # return Translation.for(:migration_error) unless dump_scripts
     return Translation.for(:migration_error) unless read_essentials_entities
@@ -54,6 +56,39 @@ class Wizard
     $phase_tracker.update_phase(:phase_dump_scripts)
 
     Scripts.dump
+
+    return true
+  rescue Exception => e
+    $logger.log_error(format(Translation.for(:error), error: e.message))
+    return false
+  end
+
+  # Download a datapack in the target project for data reference.
+  # @return [Boolean] whether the method process was successful.
+  def download_datapack
+    $phase_tracker.update_phase(:phase_downloading_datapack)
+
+    url = DATAPACK_URLS[$data.generation]
+    local_archive = File.join($data.target_path, 'datapack.zip')
+    total_bytes = 0
+
+    save_total = proc do |size|
+      total_bytes = size.to_i
+    end
+
+    show_progress = proc do |received_bytes|
+      $phase_tracker.update_progress(received_bytes * 100 / total_bytes) if total_bytes > 0
+    end
+
+    URI.parse(url).open(
+      'rb',
+      open_timeout: 10,
+      read_timeout: 60,
+      content_length_proc: save_total,
+      progress_proc: show_progress
+    ) do |download|
+      IO.copy_stream(download, local_archive)
+    end
 
     return true
   rescue Exception => e

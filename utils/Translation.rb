@@ -1,5 +1,9 @@
 require 'json'
 
+# List of available languages
+# @return [Array<Symbol>]
+LANGUAGES = %i[en fr]
+
 # Utility module for text methods.
 module Translation
   # The catalog of localized texts loaded from a JSON file.

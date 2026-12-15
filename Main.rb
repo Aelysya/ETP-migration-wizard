@@ -1,3 +1,6 @@
+require 'open-uri'
+require 'zip'
+
 folders = %w[entities flow utils]
 folders.each do |folder|
   Dir.glob(File.join(folder, '*.rb'), base: __dir__).each do |file|

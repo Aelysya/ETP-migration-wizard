@@ -1,4 +1,4 @@
-# Module holding dummy classes allowing the wizard to read .dat files.
+# Dummy modules and classes allowing the wizard to read .dat files.
 module GameData
   class Ability
   end

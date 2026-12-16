@@ -1,8 +1,6 @@
 # Original file credits: Maruno
 # The script has been modified to fix rubocop issues and remove unused parts
 
-require 'zlib'
-
 class Numeric
   def to_digits(num = 3)
     str = to_s

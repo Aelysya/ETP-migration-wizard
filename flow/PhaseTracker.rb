@@ -1,17 +1,8 @@
 # Class to track the current phase and progress of the migration.
 class PhaseTracker
-  # Symbol of the current phase.
-  # @return [Symbol]
-  attr_accessor :phase
-  # Symbol of the current subphase.
-  # @return [Symbol]
-  attr_accessor :subphase
-  # Progress of the current phase (0 to 100).
-  # @return [Integer]
-  attr_accessor :progress
-  # Progress of the current subphase (0 to 100).
-  # @return [Integer]
-  attr_accessor :subprogress
+  # Latest phase, subphase, progress, and subprogress for the interface.
+  # @return [Array]
+  attr_reader :snapshot
   # Logger for the current migration.
   # @return [Logger, nil]
   attr_writer :logger
@@ -22,6 +13,7 @@ class PhaseTracker
     @subphase = nil
     @progress = 0
     @subprogress = 0
+    publish_progress
   end
 
   # Updates the current phase and logs it during migration.
@@ -33,7 +25,7 @@ class PhaseTracker
     @subprogress = 0
 
     @logger&.log_info(Translation.for(new_phase))
-    $interface&.refresh_progress
+    publish_progress
   end
 
   # Updates the current subphase and logs it during migration.
@@ -43,20 +35,32 @@ class PhaseTracker
     @subprogress = 0
 
     @logger&.log_info(Translation.for(new_subphase)) if new_subphase
-    $interface&.refresh_progress
+    publish_progress
   end
 
   # Updates the progress of the current phase.
   # @param new_progress [Integer] The new progress value (0 to 100).
   def update_progress(new_progress)
-    @progress = new_progress.clamp(0, 100)
-    $interface&.refresh_progress
+    progress = new_progress.clamp(0, 100)
+    return if @progress == progress
+
+    @progress = progress
+    publish_progress
   end
 
   # Updates the subprogress of the current subphase.
   # @param new_progress [Integer] The new subprogress value (0 to 100).
   def update_subprogress(new_subprogress)
-    @subprogress = new_subprogress.clamp(0, 100)
-    $interface&.refresh_progress
+    subprogress = new_subprogress.clamp(0, 100)
+    return if @subprogress == subprogress
+
+    @subprogress = subprogress
+    publish_progress
+  end
+
+  private
+
+  def publish_progress
+    @snapshot = [@phase, @subphase, @progress, @subprogress].freeze
   end
 end

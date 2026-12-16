@@ -18,17 +18,30 @@ class Wizard
   end
 
   # Starts the migration process.
-  def start
-    $logger = Logger.new
+  # @param messages [Queue] Messages waiting to be displayed in the console.
+  # @return [String, nil] The failure message, if the migration failed.
+  def start(messages)
+    $logger = Logger.new(messages)
     $phase_tracker.logger = $logger
+
+    $phase_tracker.update_phase(:phase_double_check_projects)
     return Translation.for(:migration_error) unless double_check_projects
-    return Translation.for(:migration_error) unless download_datapack
-    # return Translation.for(:migration_error) unless prepare_studio_project
+
+    unless $debug
+      $phase_tracker.update_phase(:phase_preparing_studio_project)
+      return Translation.for(:migration_error) unless download_datapack
+      return Translation.for(:migration_error) unless apply_datapack
+    end
+
     # Might be useless
     # return Translation.for(:migration_error) unless dump_scripts
+    $phase_tracker.update_phase(:phase_supply_essentials)
     return Translation.for(:migration_error) unless read_essentials_entities
 
     $logger.log_info(Translation.for(:migration_completed))
+    return nil
+  ensure
+    $phase_tracker.logger = nil
   end
 
   private
@@ -36,8 +49,6 @@ class Wizard
   # Double-checks the validity of the source and target project paths before starting the migration.
   # @return [Boolean] whether the method process was successful.
   def double_check_projects
-    $phase_tracker.update_phase(:phase_double_check_projects)
-
     source_valid = $data.folder_status($data.source_path, :source) == :valid
     target_valid = $data.folder_status($data.target_path, :target) == :valid
 
@@ -63,10 +74,10 @@ class Wizard
     return false
   end
 
-  # Download a datapack in the target project for data reference.
+  # Download a datapack in the target project.
   # @return [Boolean] whether the method process was successful.
   def download_datapack
-    $phase_tracker.update_phase(:phase_downloading_datapack)
+    $phase_tracker.update_subphase(:subphase_downloading_datapack)
 
     url = DATAPACK_URLS[$data.generation]
     local_archive = File.join($data.target_path, 'datapack.zip')
@@ -77,7 +88,7 @@ class Wizard
     end
 
     show_progress = proc do |received_bytes|
-      $phase_tracker.update_progress(received_bytes * 100 / total_bytes) if total_bytes > 0
+      $phase_tracker.update_subprogress(received_bytes * 100 / total_bytes) if total_bytes > 0
     end
 
     URI.parse(url).open(
@@ -90,6 +101,35 @@ class Wizard
       IO.copy_stream(download, local_archive)
     end
 
+    $phase_tracker.update_progress(50)
+    return true
+  rescue Exception => e
+    $logger.log_error(format(Translation.for(:error), error: e.message))
+    return false
+  end
+
+  # Apply the datapack on the target project.
+  # @return [Boolean] whether the method process was successful.
+  def apply_datapack
+    $phase_tracker.update_subphase(:subphase_applying_datapack)
+
+    target_path = $data.target_path
+    local_archive = File.join(target_path, 'datapack.zip')
+
+    Zip::File.open(local_archive) do |zip|
+      total_entries = zip.size
+
+      zip.each_with_index do |entry, index|
+        entry.extract(
+          destination_directory: target_path,
+          create_parent_directories: true
+        ) { true }
+
+        $phase_tracker.update_subprogress((index + 1) * 100 / total_entries)
+      end
+    end
+
+    $phase_tracker.update_progress(100)
     return true
   rescue Exception => e
     $logger.log_error(format(Translation.for(:error), error: e.message))
@@ -99,8 +139,6 @@ class Wizard
   # Read Essentials entities from the source project and store them.
   # @return [Boolean] whether the method process was successful.
   def read_essentials_entities
-    $phase_tracker.update_phase(:phase_supply_essentials)
-
     @supply.supply_essentials
 
     return true

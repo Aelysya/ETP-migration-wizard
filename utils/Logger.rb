@@ -1,19 +1,13 @@
-require 'fileutils'
-
 # Class to log message to a console and log files.
 class Logger
-  # The console to which the log messages will be sent.
-  # @return [Wx::TextCtrl]
-  attr_accessor :console
   # Directory containing the log files.
   # @return [String]
   attr_accessor :log_directory
 
   # Initializes a new instance of the Logger class.
-  # @param console [Wx::TextCtrl] The console to which the log messages will be sent.
-  # @param log_directory [String] The directory containing the log files.
-  def initialize
-    @console = $interface.console
+  # @param messages [Queue] Messages waiting to be displayed in the console.
+  def initialize(messages)
+    @messages = messages
     timestamp = Time.now.strftime('%Y%m%d_%H%M%S')
     @log_directory = File.join($data.target_path, 'migration_logs', timestamp)
     FileUtils.mkdir_p(@log_directory)
@@ -25,9 +19,7 @@ class Logger
   # Logs an information message to the console.
   # @param message [String] The message to log.
   def log_info(message)
-    @console.set_default_style(Wx::TextAttr.new(@console.foreground_colour))
-    @console.append_text("[INFO] #{message}\n")
-    @console.show_position(@console.last_position)
+    @messages.push([:info, message])
 
     File.write(File.join(@log_directory, 'migration.log'), "#{message}\n", mode: 'a')
   end
@@ -35,9 +27,7 @@ class Logger
   # Logs an error message to the console and the log file.
   # @param message [String] The error message to log.
   def log_error(message)
-    @console.set_default_style(Wx::TextAttr.new(Wx::RED))
-    @console.append_text("[ERROR] #{message}\n")
-    @console.show_position(@console.last_position)
+    @messages.push([:error, message])
 
     File.write(File.join(@log_directory, 'migration.log'), "#{message}\n", mode: 'a')
     File.write(File.join(@log_directory, 'errors.log'), "#{message}\n", mode: 'a')

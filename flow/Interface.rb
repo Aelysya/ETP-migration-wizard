@@ -1,11 +1,5 @@
-require 'wx'
-
 # The main interface of the migration wizard.
 class Interface < Wx::Frame
-  # The console output area for displaying log messages.
-  # @return [Wx::TextCtrl]
-  attr_accessor :console
-
   # Initializes a new instance of the Interface class.
   def initialize
     super(nil, title: Translation.for(:title))
@@ -15,7 +9,7 @@ class Interface < Wx::Frame
 
     @panel = Wx::Panel.new(self)
     @layout = Wx::BoxSizer.new(Wx::VERTICAL)
-    @running = false
+    @migration_started = false
     @rows = {}
 
     create_language_choice
@@ -24,6 +18,7 @@ class Interface < Wx::Frame
     create_row(:target)
     add_generation_choice
     create_controls
+    bind_migration_events
 
     @panel.sizer = @layout
     refresh_texts
@@ -31,25 +26,28 @@ class Interface < Wx::Frame
   end
 
   # Refreshes the phase and subphase progress bars and labels.
-  def refresh_progress
-    @current_phase_label.label = Translation.for($phase_tracker.phase)
-    @progress_bar.value = $phase_tracker.progress
+  def refresh_progress(force: false)
+    snapshot = $phase_tracker.snapshot
+    return if !force && @displayed_progress.equal?(snapshot)
 
-    if $phase_tracker.phase == :phase_waiting_projects
-      amount = $phase_tracker.progress / 50
+    @displayed_progress = snapshot
+    phase, subphase, progress, subprogress = snapshot
+    @current_phase_label.label = Translation.for(phase)
+    @progress_bar.value = progress
+
+    if phase == :phase_waiting_projects
+      amount = progress / 50
       @progress_text.label = "#{amount}/2"
-    elsif $phase_tracker.phase == :phase_wait_start
+    elsif phase == :phase_wait_start
       @progress_text.label = '2/2'
     else
-      @progress_text.label = "#{$phase_tracker.progress}/100"
+      @progress_text.label = "#{progress}/100"
     end
 
-    subphase = $phase_tracker.subphase
     @subphase_label.label = subphase ? Translation.for(subphase) : ''
-    @subprogress_text.label = subphase ? "#{$phase_tracker.subprogress}/100" : ''
-    @subprogress_bar.value = subphase ? $phase_tracker.subprogress : 0
+    @subprogress_text.label = subphase ? "#{subprogress}/100" : ''
+    @subprogress_bar.value = subphase ? subprogress : 0
     @panel.layout
-    @panel.update
   end
 
   private
@@ -154,12 +152,65 @@ class Interface < Wx::Frame
     @current_phase_label, @progress_text, @progress_bar = create_progress_row
     @subphase_label, @subprogress_text, @subprogress_bar = create_progress_row
     @layout.add(@console, 1, Wx::EXPAND | Wx::ALL, 10)
+  end
 
-    evt_button(@start_button.id) do
-      $wizard.start
-      @running = true
-      refresh_texts
+  # Bind migration thread to continue when the window is not focused and prevent closing it.
+  def bind_migration_events
+    @migration_messages = Queue.new
+    @migration_timer = Wx::Timer.new(self)
+
+    evt_timer(@migration_timer) { update_migration_view }
+    evt_button(@start_button.id) { start_migration }
+
+    evt_close do |event|
+      if event.can_veto? && @migration_thread&.alive?
+        event.veto
+        Wx.message_box(Translation.for(:migration_in_progress), title, Wx::OK | Wx::ICON_INFORMATION, self)
+      else
+        @migration_timer.stop
+        event.skip
+      end
     end
+  end
+
+  # Start the migration process.
+  def start_migration
+    return if @migration_started
+
+    @migration_started = true
+    refresh_texts
+    @migration_thread = Thread.new do
+      $wizard.start(@migration_messages)
+    rescue StandardError => e
+      format(Translation.for(:error), error: e.message)
+    end
+    @migration_timer.start(25)
+  end
+
+  # Update the interface if it is focused.
+  def update_migration_view
+    return unless @migration_thread
+
+    sleep(0.2)
+    finished = !@migration_thread.alive?
+    append_log(*@migration_messages.pop) until @migration_messages.empty?
+    refresh_progress
+    return unless finished
+
+    @migration_timer.stop
+    error = @migration_thread.value
+    @migration_thread = nil
+    append_log(:error, error) if error
+  end
+
+  # Add a log message from the pending queue to the console.
+  # @param level [String]
+  # @param message [String]
+  def append_log(level, message)
+    colour = level == :error ? Wx::RED : @console.foreground_colour
+    @console.set_default_style(Wx::TextAttr.new(colour))
+    @console.append_text("[#{level.to_s.upcase}] #{message}\n")
+    @console.show_position(@console.last_position)
   end
 
   # Adds a progress bar with its description on the left and its count on the right.
@@ -181,16 +232,17 @@ class Interface < Wx::Frame
     self.title = Translation.for(:title)
     @language_label.label = Translation.for(:language)
     @essentials_version_label.label = Translation.for(:essentials_version)
-    @essentials_version_choice.enable(!@running)
+    @essentials_version_choice.enable(!@migration_started)
+    @generation_choice.enable(!@migration_started)
     @rows.each_value do |row|
       row.refresh
-      row.browse.enable(!@running)
+      row.browse.enable(!@migration_started)
     end
     @rows[:source].status.show(!$data.source_path.empty?)
-    @language.enable(!@running)
+    @language.enable(!@migration_started)
     @start_button.label = Translation.for(:start)
-    @start_button.enable(!@running && $data.projects_valid?)
-    refresh_progress
+    @start_button.enable(!@migration_started && $data.projects_valid?)
+    refresh_progress(force: true)
   end
 
   # Represents a row in the project path selection interface.

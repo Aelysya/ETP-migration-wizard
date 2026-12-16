@@ -1,5 +1,3 @@
-require 'json'
-
 # List of available languages
 # @return [Array<Symbol>]
 LANGUAGES = %i[en fr]

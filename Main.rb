@@ -1,5 +1,9 @@
 require 'open-uri'
+require 'zlib'
 require 'zip'
+require 'wx'
+require 'json'
+require 'fileutils'
 
 folders = %w[entities flow utils]
 folders.each do |folder|
@@ -9,6 +13,7 @@ folders.each do |folder|
 end
 
 $data = MigrationData.new
+$debug = false
 unless ARGV.empty?
   version = Integer(ARGV.shift, 10, exception: false)
   versions = MigrationData::ESSENTIALS_VERSIONS
@@ -17,6 +22,8 @@ unless ARGV.empty?
   $data.essentials_version = version
   $data.source_path = File.expand_path("../Essentials v#{version}", __dir__)
   $data.target_path = File.expand_path('../ETP test project', __dir__)
+
+  $debug = true
 end
 
 $phase_tracker = PhaseTracker.new

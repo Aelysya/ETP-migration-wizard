@@ -182,7 +182,7 @@ class Interface < Wx::Frame
     @migration_thread = Thread.new do
       $wizard.start(@migration_messages)
     rescue StandardError => e
-      format(Translation.for(:error), error: e.message)
+      Logger.report_exception(e)
     end
     @migration_timer.start(25)
   end

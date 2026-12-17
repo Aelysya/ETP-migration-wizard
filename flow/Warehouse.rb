@@ -3,6 +3,9 @@ class Warehouse
   # Abilities in the Essentials project.
   # @return [Array<Hash>]
   attr_accessor :essentials_abilities
+  # Abilities in the Studio project.
+  # @return [Array<StudioAbility>]
+  attr_accessor :studio_abilities
   # Types in the Essentials project.
   # @return [Array<Hash>]
   attr_accessor :essentials_types

@@ -33,10 +33,11 @@ class Wizard
       return Translation.for(:migration_error) unless apply_datapack
     end
 
-    # Might be useless
-    # return Translation.for(:migration_error) unless dump_scripts
-    $phase_tracker.update_phase(:phase_supply_essentials)
-    return Translation.for(:migration_error) unless read_essentials_entities
+    $phase_tracker.update_phase(:phase_dump_scripts)
+    return Translation.for(:migration_error) unless dump_scripts
+
+    $phase_tracker.update_phase(:phase_supply)
+    return Translation.for(:migration_error) unless read_entities
 
     $logger.log_info(Translation.for(:migration_completed))
     return nil
@@ -57,20 +58,18 @@ class Wizard
 
     return source_valid && target_valid
   rescue Exception => e
-    $logger.log_error(format(Translation.for(:error), error: e.message))
+    $logger.log_error(format(Translation.for(:error), error: e.message), exception: e)
     return false
   end
 
   # Dump the scripts of the Essentials project.
   # @return [Boolean] whether the method process was successful.
   def dump_scripts
-    $phase_tracker.update_phase(:phase_dump_scripts)
-
     Scripts.dump
 
     return true
   rescue Exception => e
-    $logger.log_error(format(Translation.for(:error), error: e.message))
+    $logger.log_error(format(Translation.for(:error), error: e.message), exception: e)
     return false
   end
 
@@ -104,7 +103,7 @@ class Wizard
     $phase_tracker.update_progress(50)
     return true
   rescue Exception => e
-    $logger.log_error(format(Translation.for(:error), error: e.message))
+    $logger.log_error(format(Translation.for(:error), error: e.message), exception: e)
     return false
   end
 
@@ -132,18 +131,43 @@ class Wizard
     $phase_tracker.update_progress(100)
     return true
   rescue Exception => e
-    $logger.log_error(format(Translation.for(:error), error: e.message))
+    $logger.log_error(format(Translation.for(:error), error: e.message), exception: e)
     return false
   end
 
   # Read Essentials entities from the source project and store them.
   # @return [Boolean] whether the method process was successful.
-  def read_essentials_entities
+  def read_text_files
+    $phase_tracker.update_phase(:subphase_supply_essentials)
     @supply.supply_essentials
+    $phase_tracker.update_phase(:subphase_supply_studio, progress: 50)
+    @supply.supply_studio
 
     return true
   rescue Exception => e
-    $logger.log_error(format(Translation.for(:error), error: e.message))
+    $logger.log_error(format(Translation.for(:error), error: e.message), exception: e)
+    return false
+  end
+
+  # Read entities from the projects and store them.
+  # @return [Boolean] whether the method process was successful.
+  def read_entities
+    $phase_tracker.update_subphase(:subphase_text_files)
+    @supply.read_text_files
+    p $texts
+    $phase_tracker.update_progress(33)
+
+    $phase_tracker.update_subphase(:subphase_supply_essentials)
+    @supply.supply_essentials
+    $phase_tracker.update_progress(66)
+
+    $phase_tracker.update_subphase(:subphase_supply_studio)
+    @supply.supply_studio
+    $phase_tracker.update_progress(100)
+
+    return true
+  rescue Exception => e
+    $logger.log_error(format(Translation.for(:error), error: e.message), exception: e)
     return false
   end
 end

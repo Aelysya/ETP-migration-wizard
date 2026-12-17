@@ -5,7 +5,7 @@ require 'wx'
 require 'json'
 require 'fileutils'
 
-folders = %w[entities flow utils]
+folders = %w[data flow utils]
 folders.each do |folder|
   Dir.glob(File.join(folder, '*.rb'), base: __dir__).each do |file|
     require_relative file

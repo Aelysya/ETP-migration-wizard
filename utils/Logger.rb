@@ -26,8 +26,13 @@ class Logger
 
   # Logs an error message to the console and the log file.
   # @param message [String] The error message to log.
-  def log_error(message)
+  # @param exception [Exception] The exception that triggered the error if applicable.
+  def log_error(message, exception: nil)
     @messages.push([:error, message])
+
+    details = exception.full_message(highlight: false, order: :top).chomp
+    message = format(Translation.for(:error), error: details)
+    $stderr.write("#{message}\n")
 
     File.write(File.join(@log_directory, 'migration.log'), "#{message}\n", mode: 'a')
     File.write(File.join(@log_directory, 'errors.log'), "#{message}\n", mode: 'a')

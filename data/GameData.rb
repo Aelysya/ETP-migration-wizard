@@ -62,19 +62,25 @@ module RPG
 end
 
 class Table
-  def self._load(bytes)
-    bytes
+  def self._load(_)
+    return
   end
 end
 
 class Tone
-  def self._load(bytes)
-    bytes
+  def self._load(_)
+    return
   end
 end
 
 class Color
-  def self._load(bytes)
-    bytes
+  def self._load(_)
+    return
+  end
+end
+
+class OrderedHash
+  def self._load(_)
+    return
   end
 end

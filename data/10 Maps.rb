@@ -34,7 +34,7 @@ class Supply
     end
 
     @warehouse.essentials_maps = maps
-    $phase_tracker.update_progress(100)
+    $phase_tracker.update_subprogress(100)
   end
 
   # Read available Fly spots.

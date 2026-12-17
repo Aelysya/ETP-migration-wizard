@@ -16,5 +16,23 @@ module Translation
     def for(key, language = $data.language)
       return CATALOG.fetch(language.to_s).fetch(key.to_s)
     end
+
+    # Find translations for a given text in Essentials files.
+    # @param text [String] the text to look for.
+    # @param section [Integer]
+    # @return [Array<String>] a list of translations
+    def find(text, section)
+      texts = []
+      $texts.each do |file|
+        next if file[section].nil?
+
+        texts << {
+          lang: lang,
+          text: (file[section][text].nil? ? text : file[section][text])
+        }
+      end
+
+      return texts
+    end
   end
 end

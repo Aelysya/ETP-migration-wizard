@@ -20,6 +20,6 @@ class Supply
     end
 
     @warehouse.essentials_groups = groups
-    $phase_tracker.update_progress(90)
+    $phase_tracker.update_subprogress(90)
   end
 end

@@ -28,6 +28,6 @@ class Supply
     end
 
     @warehouse.essentials_bestiaries = bestiaries
-    $phase_tracker.update_progress(50)
+    $phase_tracker.update_subprogress(50)
   end
 end

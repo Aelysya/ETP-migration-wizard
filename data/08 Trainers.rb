@@ -19,6 +19,6 @@ class Supply
     end
 
     @warehouse.essentials_trainers = trainers.uniq { |trainer| trainer.fetch(:id) }
-    $phase_tracker.update_progress(80)
+    $phase_tracker.update_subprogress(80)
   end
 end

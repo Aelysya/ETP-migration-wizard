@@ -45,6 +45,6 @@ class Supply
     end
 
     @warehouse.essentials_creatures = creatures.uniq { |creature| creature.fetch(:id) }
-    $phase_tracker.update_progress(60)
+    $phase_tracker.update_subprogress(60)
   end
 end

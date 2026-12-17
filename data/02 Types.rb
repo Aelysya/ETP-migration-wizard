@@ -18,6 +18,6 @@ class Supply
     end
 
     @warehouse.essentials_types = types.uniq { |type| type.fetch(:id) }
-    $phase_tracker.update_progress(20)
+    $phase_tracker.update_subprogress(20)
   end
 end

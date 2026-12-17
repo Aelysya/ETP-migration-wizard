@@ -12,7 +12,7 @@ class Supply
 
   # Read Essentials entities and store them in the Warehouse.
   def supply_essentials
-    read_abilities
+    read_essentials_abilities
     read_types
     read_moves
     read_items
@@ -22,5 +22,13 @@ class Supply
     read_trainers
     read_groups
     read_maps
+  end
+
+  # Read Studio entities and store them in the Warehouse.
+  def supply_studio
+    read_studio_abilities
+
+    p @warehouse.essentials_abilities[0]
+    p @warehouse.studio_abilities[0]
   end
 end

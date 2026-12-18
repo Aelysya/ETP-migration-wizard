@@ -32,7 +32,7 @@ class Supply
     read_studio_items
     read_studio_bestiaries
 
-    p @warehouse.essentials_bestiaries[0]
+    p @warehouse.essentials_bestiaries
     p @warehouse.studio_bestiaries[0]
   end
 end

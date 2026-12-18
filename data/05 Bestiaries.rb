@@ -39,25 +39,29 @@ class Supply
   # Read Essentials bestiaries.
   def read_essentials_bestiaries
     $phase_tracker.update_subphase(:subphase_supply_essentials_bestiaries)
-    species = File.open(File.join($data.source_path, 'Data/species.dat'), 'rb') { |file| Marshal.load(file) }
+    dex_names = Settings.pokedex_names.map { |entry| Array(entry).first }
+    species_records = File.open(File.join($data.source_path, 'Data/species.dat'), 'rb') { |file| Marshal.load(file) }
     bestiaries = []
     national_creatures = []
 
-    species.each_value do |species|
+    species_records.each_value do |species|
       next unless species.instance_variable_get(:@form) == 0
 
       national_creatures << BestiaryCreature.new(species.instance_variable_get(:@id), 0)
     end
 
-    bestiaries << EssentialsBestiary.new(0, '', national_creatures)
+    national_names = Translation.find(dex_names.last || 'National Pokédex', 24)
+    bestiaries << EssentialsBestiary.new(0, national_names, national_creatures)
 
+    regional_names = dex_names[0...-1]
     regionals = File.open(File.join($data.source_path, 'Data/regional_dexes.dat'), 'rb') { |file| Marshal.load(file) }
     regionals.each_with_index do |bestiary, idx|
       creatures = bestiary.map do |creature|
         id, form = creature.to_s.split(/_(?=\d+\z)/, 2)
         BestiaryCreature.new(id.to_sym, form.to_i)
       end
-      bestiaries << EssentialsBestiary.new(idx + 1, '', creatures)
+      names = Translation.find(regional_names[idx] || 'Pokédex', 24)
+      bestiaries << EssentialsBestiary.new(idx + 1, names, creatures)
     end
 
     @warehouse.essentials_bestiaries = bestiaries

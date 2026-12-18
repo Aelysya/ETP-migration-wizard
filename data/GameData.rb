@@ -1,4 +1,4 @@
-# Dummy modules and classes allowing the wizard to read .dat files.
+# Dummy modules and classes allowing the wizard to read .dat and the 001_Settings files.
 module GameData
   class Ability
   end
@@ -28,6 +28,16 @@ module GameData
   end
 
   class TownMap
+  end
+end
+
+module Settings
+  class << self
+    private
+
+    def _INTL(text)
+      return text
+    end
   end
 end
 

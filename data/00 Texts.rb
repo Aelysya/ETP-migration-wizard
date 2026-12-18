@@ -28,7 +28,14 @@ class Supply
         catalog = ($texts[locale[0, 2].to_sym] ||= [])
 
         Marshal.load(File.binread(File.join(directory, filename))).each_with_index do |section, index|
-          catalog[index] = section unless section.nil? || section.empty?
+          next if section.nil? || section.empty?
+
+          existing_section = catalog[index]
+          if index == 24 && existing_section.is_a?(Hash) && section.is_a?(Hash)
+            catalog[index] = existing_section.merge(section)
+          else
+            catalog[index] = section
+          end
         end
       end
     end

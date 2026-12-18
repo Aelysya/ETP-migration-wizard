@@ -80,7 +80,8 @@ class Color
 end
 
 class OrderedHash
-  def self._load(_)
-    return
+  def self._load(payload)
+    keys, values = Marshal.load(payload)
+    return keys.zip(values).to_h
   end
 end

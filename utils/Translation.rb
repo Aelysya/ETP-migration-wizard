@@ -18,21 +18,26 @@ module Translation
     end
 
     # Find translations for a given text in Essentials files.
-    # @param text [String] the text to look for.
-    # @param section [Integer]
-    # @return [Array<String>] a list of translations
-    def find(text, section)
-      texts = []
-      $texts.each do |file|
-        next if file[section].nil?
+    # @param text [String] The source text.
+    # @param section [Integer] The Essentials message section.
+    # @param v19_id [Integer, nil] Id used to find a text in v19 Essentials.
+    # @return [Array<Hash>] The available translations, or the source text as a fallback.
+    def find(text, section, v19_id: nil)
+      key = text&.gsub(/^\s+/, '')&.gsub(/\s+$/, '')&.gsub(/\s{2,}/, ' ')
 
-        texts << {
-          lang: lang,
-          text: (file[section][text].nil? ? text : file[section][text])
-        }
+      translations = $texts.filter_map do |language, catalog|
+        messages = catalog[section]
+        translated_text = case messages
+                          when Array then messages[v19_id] if v19_id
+                          when Hash then messages[key] if key
+                          end
+
+        { lang: language, text: translated_text } if translated_text && translated_text != ''
       end
 
-      return texts
+      return [{ lang: :en, text: text }] if translations.empty? && text
+
+      return translations
     end
   end
 end

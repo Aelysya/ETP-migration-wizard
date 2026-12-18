@@ -66,6 +66,7 @@ class Wizard
   # @return [Boolean] whether the method process was successful.
   def dump_scripts
     Scripts.dump
+    require_relative File.join($data.source_path, 'Data/Scripts/001_Settings.rb')
 
     return true
   rescue Exception => e
@@ -154,7 +155,6 @@ class Wizard
   def read_entities
     $phase_tracker.update_subphase(:subphase_text_files)
     @supply.read_text_files
-    p $texts
     $phase_tracker.update_progress(33)
 
     $phase_tracker.update_subphase(:subphase_supply_essentials)

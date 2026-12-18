@@ -13,22 +13,26 @@ class Supply
   # Read Essentials entities and store them in the Warehouse.
   def supply_essentials
     read_essentials_abilities
-    read_types
-    read_moves
-    read_items
-    read_bestiaries
-    read_creatures
-    read_trainer_classes
-    read_trainers
-    read_groups
-    read_maps
+    read_essentials_types
+    read_essentials_moves
+    read_essentials_items
+    read_essentials_bestiaries
+    # read_essentials_creatures
+    # read_essentials_trainer_classes
+    # read_essentials_trainers
+    # read_essentials_groups
+    # read_essentials_maps
   end
 
   # Read Studio entities and store them in the Warehouse.
   def supply_studio
     read_studio_abilities
+    read_studio_types
+    read_studio_moves
+    read_studio_items
+    read_studio_bestiaries
 
-    p @warehouse.essentials_abilities[0]
-    p @warehouse.studio_abilities[0]
+    p @warehouse.essentials_bestiaries[0]
+    p @warehouse.studio_bestiaries[0]
   end
 end

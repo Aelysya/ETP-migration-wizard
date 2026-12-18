@@ -1,10 +1,19 @@
 class EssentialsAbility
-  # Raw Hash containing the ability's data.
-  # @return [Hash]
+  # The original Essentials ability.
+  # @return [GameData::Ability]
   attr_accessor :hash
+  # The ability's names across translations.
+  # @return [Array<Hash>]
   attr_accessor :names
+  # The ability's descriptions across translations.
+  # @return [Array<Hash>]
   attr_accessor :descriptions
 
+  def initialize(hash, names, descriptions)
+    @hash = hash
+    @names = names
+    @descriptions = descriptions
+  end
 end
 
 class StudioAbility
@@ -28,21 +37,17 @@ class Supply
   def read_essentials_abilities
     $phase_tracker.update_subphase(:subphase_supply_essentials_abilities)
     records = File.open(File.join($data.source_path, 'Data/abilities.dat'), 'rb') { |file| Marshal.load(file) }
-
+    records = records.values.uniq { |ability| ability.instance_variable_get(:@id) }
     abilities = []
-    records.each_value do |ability|
-      names = Translation.find(ability.instance_variable_get(:@real_name), 10)
-      descriptions = Translation.find(ability.instance_variable_get(:@real_description), 11)
-      new_ability = EssentialsAbility.new(ability, names, descriptions)
-      abilities << new_ability
-      # {
-      #   id: ability.instance_variable_get(:@id),
-      #   real_name: ability.instance_variable_get(:@real_name),
-      #   real_description: ability.instance_variable_get(:@real_description)
-      # }
+
+    records.each do |ability|
+      v19_id = ability.instance_variable_get(:@id_number) if $data.essentials_version == 19
+      names = Translation.find(ability.instance_variable_get(:@real_name), 10, v19_id: v19_id)
+      descriptions = Translation.find(ability.instance_variable_get(:@real_description), 11, v19_id: v19_id)
+      abilities << EssentialsAbility.new(ability, names, descriptions)
     end
 
-    @warehouse.essentials_abilities = abilities.uniq { |ability| ability.hash.fetch(:id) }
+    @warehouse.essentials_abilities = abilities
     $phase_tracker.update_subprogress(10)
   end
 

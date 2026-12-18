@@ -1,30 +1,82 @@
+class EssentialsItem
+  # The original Essentials item.
+  # @return [GameData::Item]
+  attr_accessor :hash
+  # The item's names across translations.
+  # @return [Array<Hash>]
+  attr_accessor :names
+  # The item's plural names across translations.
+  # @return [Array<Hash>]
+  attr_accessor :plural_names
+  # The item's descriptions across translations.
+  # @return [Array<Hash>]
+  attr_accessor :descriptions
+  # The icon of the item
+  # @return [String]
+  attr_accessor :icon
+
+  def initialize(hash, names, plural_names, descriptions, icon)
+    @hash = hash
+    @names = names
+    @plural_names = plural_names
+    @descriptions = descriptions
+    @icon = icon
+  end
+end
+
+class StudioItem
+  # Raw Hash containing the item's data.
+  # @return [Hash]
+  attr_accessor :hash
+  # The original json filename where this item comes from.
+  # @return [String]
+  attr_accessor :json_filename
+  # The icon of the item
+  # @return [String]
+  attr_accessor :icon
+
+  def initialize(hash, filename, icon)
+    @hash = hash
+    @json_filename = filename
+    @icon = icon
+  end
+end
+
 class Supply
   private
 
   # Read Essentials items.
-  def read_items
+  def read_essentials_items
     $phase_tracker.update_subphase(:subphase_supply_essentials_items)
     records = File.open(File.join($data.source_path, 'Data/items.dat'), 'rb') { |file| Marshal.load(file) }
-
+    records = records.values.uniq { |item| item.instance_variable_get(:@id) }
     items = []
-    records.each_value do |item|
-      items << {
-        id: item.instance_variable_get(:@id),
-        real_name: item.instance_variable_get(:@real_name),
-        real_name_plural: item.instance_variable_get(:@real_name_plural),
-        real_description: item.instance_variable_get(:@real_description),
-        pocket: item.instance_variable_get(:@pocket),
-        price: item.instance_variable_get(:@price),
-        field_use: item.instance_variable_get(:@field_use),
-        battle_use: item.instance_variable_get(:@battle_use),
-        move: item.instance_variable_get(:@move),
-        type: item.instance_variable_get(:@type),
-        flags: item.instance_variable_get(:@flags),
-        consumable: item.instance_variable_get(:@consumable)
-      }
+
+    records.each do |item|
+      v19_id = item.instance_variable_get(:@id_number) if $data.essentials_version == 19
+      names = Translation.find(item.instance_variable_get(:@real_name), 7, v19_id: v19_id)
+      plural_names = Translation.find(item.instance_variable_get(:@real_name_plural), 8, v19_id: v19_id)
+      descriptions = Translation.find(item.instance_variable_get(:@real_description), 9, v19_id: v19_id)
+      icon = File.join($data.source_path, 'Graphics/Items', item.instance_variable_get(:@id).to_s)
+      items << EssentialsItem.new(item, names, plural_names, descriptions, icon)
     end
 
-    @warehouse.essentials_items = items.uniq { |item| item.fetch(:id) }
+    @warehouse.essentials_items = items
+    $phase_tracker.update_subprogress(40)
+  end
+
+  # Read Studio items.
+  def read_studio_items
+    $phase_tracker.update_subphase(:subphase_supply_studio_items)
+    items = []
+
+    Dir.glob(File.join($data.target_path, 'Data/Studio/items', '*.json'), base: __dir__).each do |file|
+      hash = JSON.load_file(file)
+      icon = File.join($data.target_path, 'graphics/icons', hash['icon'])
+      items << StudioItem.new(hash, file, icon)
+    end
+
+    @warehouse.studio_items = items
     $phase_tracker.update_subprogress(40)
   end
 end

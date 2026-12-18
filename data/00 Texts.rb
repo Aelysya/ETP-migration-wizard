@@ -1,74 +1,34 @@
 class Supply
-  # Read Essentials translations files.
+  # Read Essentials translation files.
   def read_text_files
-    $texts = []
-    return read_v19_v20_text_files if $data.essentials_version <= 20
+    $texts = {}
+    $data.essentials_version <= 20 ? read_v19_v20_text_files : read_v21_v22_text_files
+  end
 
-    Dir.glob(File.join($data.source_path, 'Data/messages*core.dat')) do |file|
-      File.open(file, 'rb') do |f|
-        data = Marshal.load(f)
-        file_path = file.downcase
-        if file_path.include?('messages_core.dat') # English has no language code
-          $texts << {
-            lang: :en,
-            text: data
-          }
-        else
-          file_path.match(/messages(_.*)_core/) do |matchdata|
-            $texts << {
-              lang: matchdata[0][0, 2].to_sym,
-              text: data
-            }
-          end
-        end
-      end
-    end
+  private
 
-    return
+  # Read Essentials translation files in v19 or v20.
+  def read_v19_v20_text_files
+    languages = Settings::LANGUAGES
 
-    Dir.glob(File.join($data.source_path, 'Data/messages*game.dat')) do |file|
-      File.open(file, 'rb') do |f|
-        data = Marshal.load(f)
-        file_path = file.downcase
-        if file_path.include?('messages_game.dat') # English has no language code
-          $texts << {
-            lang: :en,
-            text: data
-          }
-        else
-          $texts[1] = data if file_path.include?('_fr')
-          $texts[2] = data if file_path.include?('_it')
-          $texts[3] = data if file_path.include?('_de') || file_path.include?('_ge')
-          $texts[4] = data if file_path.include?('_es')
-          $texts[5] = data if file_path.include?('_ko')
-          $texts[6] = data if file_path.include?('_ja') || file_path.include?('_jp')
-        end
-      end
+    $texts[:en] = File.open(File.join($data.source_path, 'Data/messages.dat'), 'rb') { |file| Marshal.load(file) }
+
+    languages.each do |entry|
+      filename = entry[1]
+      $texts[filename[0, 2].to_sym] = File.open(File.join($data.source_path, 'Data', filename), 'rb') { |file| Marshal.load(file) }
     end
   end
 
-  def read_v19_v20_text_files
-    require_relative File.join($data.source_path, 'Data/Scripts/001_Settings.rb')
-    files = ['messages.dat']
+  # Read Essentials translation files in v21 or v22.
+  def read_v21_v22_text_files
+    directory = File.join($data.source_path, 'Data')
+    %w[core game].each do |kind|
+      Dir.glob("messages{,_*}_#{kind}.dat", base: directory) do |filename|
+        locale = filename.downcase[/\Amessages_(.+)_#{kind}\.dat\z/, 1] || 'en'
+        catalog = ($texts[locale[0, 2].to_sym] ||= [])
 
-    Settings::LANGUAGES.each do |entry|
-      files << entry[1]
-    end
-
-    files.each do |file|
-      File.open(File.join($data.source_path, 'Data', file), 'rb') do |f|
-        data = Marshal.load(f)
-        file_path = file.downcase
-        if file_path.include?('messages.dat') # English has no language code
-          $texts << {
-            lang: :en,
-            text: data
-          }
-        else
-          $texts << {
-            lang: file_path[0, 2].to_sym,
-            text: data
-          }
+        Marshal.load(File.binread(File.join(directory, filename))).each_with_index do |section, index|
+          catalog[index] = section unless section.nil? || section.empty?
         end
       end
     end
